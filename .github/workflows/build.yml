@@ -16,7 +16,7 @@ jobs:
           gradle-version: 8.7
       - name: Generate Android project
         run: |
-          python3 << 'PY' ; mkdir -p app/src/main/res/raw && cp *.mp3 app/src/main/res/raw/adhan.mp3 && sed -i -E 's/MediaPlayer\.create\(this, RingtoneManager\.getDefaultUri\([^)]*\)\)/MediaPlayer.create(this, R.raw.adhan)/' app/src/main/java/org/arminaatu/app/AlarmReceiver.java
+          python3 << 'PY' ; mkdir -p app/src/main/res/raw && cp *.mp3 app/src/main/res/raw/adhan.mp3 && sed -i -E 's/MediaPlayer\.create\(this, RingtoneManager\.getDefaultUri\([^)]*\)\)/MediaPlayer.create(this, R.raw.adhan)/' $(grep -rl RingtoneManager app/src/main/java) 
           import os
           files = {}
           files['settings.gradle'] = "rootProject.name='Arminaatu'\ninclude ':app'\n"
