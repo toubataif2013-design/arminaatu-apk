@@ -21,6 +21,7 @@ jobs:
           files = {}
           files['settings.gradle'] = "rootProject.name='Arminaatu'\ninclude ':app'\n"
           files['build.gradle'] = "plugins { id 'com.android.application' version '8.5.2' apply false }\n"
+          files['settings.gradle'] = "pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }\ndependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }\nrootProject.name='Arminaatu'\ninclude ':app'\n"
           files['app/build.gradle'] = """
           plugins { id 'com.android.application' }
           android {
