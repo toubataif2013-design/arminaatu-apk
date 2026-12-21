@@ -1,0 +1,194 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: 8.7
+      - name: Generate Android project
+        run: |
+          python3 << 'PY'
+          import os
+          files = {}
+          files['settings.gradle'] = "rootProject.name='Arminaatu'\ninclude ':app'\n"
+          files['build.gradle'] = "plugins { id 'com.android.application' version '8.5.2' apply false }\n"
+          files['app/build.gradle'] = """
+          plugins { id 'com.android.application' }
+          android {
+              namespace 'org.arminaatu.app'
+              compileSdk 34
+              defaultConfig {
+                  applicationId 'org.arminaatu.app'
+                  minSdk 26
+                  targetSdk 34
+                  versionCode 1
+                  versionName '1.0'
+              }
+          }
+          """
+          files['app/src/main/AndroidManifest.xml'] = """<?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+              <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+              <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+              <uses-permission android:name="android.permission.VIBRATE"/>
+              <application android:label="Arminaatu" android:usesCleartextTraffic="true">
+                  <activity android:name=".MainActivity" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+                  <receiver android:name=".AdhanReceiver" android:exported="false"/>
+                  <receiver android:name=".BootReceiver" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                      </intent-filter>
+                  </receiver>
+                  <service android:name=".AdhanService" android:foregroundServiceType="mediaPlayback" android:exported="false"/>
+              </application>
+          </manifest>
+          """
+          base = 'app/src/main/java/org/arminaatu/app/'
+          files[base+'MainActivity.java'] = """
+          package org.arminaatu.app;
+          import android.app.*;
+          import android.content.*;
+          import android.net.Uri;
+          import android.os.*;
+          import android.provider.Settings;
+          import android.webkit.*;
+          public class MainActivity extends Activity {
+              protected void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
+                  AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
+                  if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
+                      startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName())));
+                  }
+                  Scheduler.schedule(this);
+                  WebView w = new WebView(this);
+                  w.getSettings().setJavaScriptEnabled(true);
+                  w.getSettings().setDomStorageEnabled(true);
+                  w.setWebViewClient(new WebViewClient());
+                  w.loadUrl("https://arminatu.neocities.org");
+                  setContentView(w);
+              }
+          }
+          """
+          files[base+'Scheduler.java'] = """
+          package org.arminaatu.app;
+          import android.app.*;
+          import android.content.*;
+          import android.os.Build;
+          import java.io.*;
+          import java.net.*;
+          import java.util.*;
+          import java.util.regex.*;
+          public class Scheduler {
+              public static void schedule(Context c) {
+                  new Thread(() -> {
+                      try {
+                          URL u = new URL("https://api.aladhan.com/v1/timings?latitude=14.7167&longitude=-17.4677&method=3");
+                          BufferedReader r = new BufferedReader(new InputStreamReader(u.openStream()));
+                          StringBuilder s = new StringBuilder(); String line;
+                          while ((line = r.readLine()) != null) s.append(line);
+                          String[] names = {"Fajr","Dhuhr","Asr","Maghrib","Isha"};
+                          String[] labels = {"Fajr","Tisbaar","Takusaan","Timis","Gue"};
+                          AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+                          if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) return;
+                          for (int i = 0; i < names.length; i++) {
+                              Matcher m = Pattern.compile("\\"" + names[i] + "\\":\\"(\\\\d+):(\\\\d+)").matcher(s.toString());
+                              if (!m.find()) continue;
+                              Calendar cal = Calendar.getInstance();
+                              cal.set(Calendar.HOUR_OF_DAY, Integer.parseInt(m.group(1)));
+                              cal.set(Calendar.MINUTE, Integer.parseInt(m.group(2)));
+                              cal.set(Calendar.SECOND, 0);
+                              if (cal.getTimeInMillis() <= System.currentTimeMillis()) continue;
+                              Intent in = new Intent(c, AdhanReceiver.class);
+                              in.putExtra("name", labels[i]);
+                              PendingIntent pi = PendingIntent.getBroadcast(c, 100+i, in, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                              am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), pi);
+                          }
+                      } catch (Exception e) {}
+                  }).start();
+              }
+          }
+          """
+          files[base+'AdhanReceiver.java'] = """
+          package org.arminaatu.app;
+          import android.content.*;
+          import android.os.Build;
+          public class AdhanReceiver extends BroadcastReceiver {
+              public void onReceive(Context c, Intent i) {
+                  Intent s = new Intent(c, AdhanService.class);
+                  s.putExtra("name", i.getStringExtra("name"));
+                  if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(s); else c.startService(s);
+                  Scheduler.schedule(c);
+              }
+          }
+          """
+          files[base+'BootReceiver.java'] = """
+          package org.arminaatu.app;
+          import android.content.*;
+          public class BootReceiver extends BroadcastReceiver {
+              public void onReceive(Context c, Intent i) { Scheduler.schedule(c); }
+          }
+          """
+          files[base+'AdhanService.java'] = """
+          package org.arminaatu.app;
+          import android.app.*;
+          import android.content.*;
+          import android.media.*;
+          import android.os.*;
+          public class AdhanService extends Service {
+              MediaPlayer mp;
+              public IBinder onBind(Intent i) { return null; }
+              public int onStartCommand(Intent i, int f, int id) {
+                  String name = i != null && i.getStringExtra("name") != null ? i.getStringExtra("name") : "Nodd";
+                  NotificationChannel ch = new NotificationChannel("adhan", "Nodd", NotificationManager.IMPORTANCE_HIGH);
+                  ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(ch);
+                  Intent open = new Intent(this, MainActivity.class);
+                  PendingIntent pi = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE);
+                  Notification n = new Notification.Builder(this, "adhan")
+                      .setContentTitle("Waxtu " + name)
+                      .setContentText("Arminaatu - nodd bi")
+                      .setSmallIcon(android.R.drawable.ic_dialog_info)
+                      .setContentIntent(pi)
+                      .setCategory(Notification.CATEGORY_ALARM)
+                      .build();
+                  startForeground(1, n);
+                  try {
+                      mp = MediaPlayer.create(this, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM));
+                      if (mp != null) { mp.setLooping(true); mp.start(); }
+                  } catch (Exception e) {}
+                  Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+                  if (v != null) v.vibrate(VibrationEffect.createWaveform(new long[]{0,1000,500,1000}, -1));
+                  new Handler(Looper.getMainLooper()).postDelayed(() -> stopSelf(), 60000);
+                  return START_STICKY;
+              }
+              public void onDestroy() { if (mp != null) { mp.stop(); mp.release(); } super.onDestroy(); }
+          }
+          """
+          for path, content in files.items():
+              os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
+              open(path, 'w').write(content)
+          PY
+      - name: Build APK
+        run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arminaatu-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
