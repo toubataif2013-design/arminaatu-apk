@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="wo"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arminaatu</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#f4f1e8;color:#17351f}
+header{background:#14532d;color:white;padding:20px;text-align:center}
+h1{margin:0;font-size:30px}main{padding:14px;max-width:600px;margin:auto}
+.card{background:white;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #0002}
+button{background:#14532d;color:white;border:0;border-radius:12px;padding:12px 16px;margin:4px;font-size:16px}
+button.alt{background:#d9c27a;color:#17351f}
+.row{display:flex;justify-content:space-between;padding:12px 4px;border-bottom:1px solid #eee;font-size:20px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}.menu button{padding:18px 8px}
+#count{font-size:54px;text-align:center}
+</style></head><body>
+<header><h1>ARMINAATU</h1><p id="sub">Nodd Tuubaa</p>
+<button class="alt" onclick="lang('wo')">Wolof</button>
+<button class="alt" onclick="lang('fr')">Français</button>
+<button class="alt" onclick="lang('ar')">العربية</button></header>
+<main>
+<div class="card"><h2 id="tPrayer">Waxtu Julli yi</h2>
+<button onclick="place(14.7167,-17.4677,this)">Dakar</button>
+<button onclick="place(14.85,-15.88,this)">Tuubaa</button>
+<div id="times"></div>
+<button onclick="Android.play()" id="tPlay">UBBI NODD BI</button></div>
+
+<div class="card"><h2 id="tMenu">Menu bi</h2><div class="menu">
+<button onclick="show('prayer')" data-k="prayer">Waxtu Julli yi</button>
+<button onclick="show('nodd')" data-k="nodd">Nodd bi</button>
+<button onclick="show('moon')" data-k="moon">Weer wi ak Hilal</button>
+<button onclick="show('hilal')" data-k="hilal">Xool Hilal bi</button>
+<button onclick="show('month')" data-k="month">Xool Weer wi lépp</button>
+<button onclick="show('wirgo')" data-k="wirgo">Wirgo bi</button>
+</div></div>
+
+<div class="card" id="sec"><h2 id="secTitle">Weer wi ak Hilal</h2><p id="secText"></p>
+<div id="wirgoBox" style="display:none"><div id="count">0</div>
+<button onclick="count++ ;document.getElementById('count').textContent=count">+</button>
+<button class="alt" onclick="count=0;document.getElementById('count').textContent=0">Tambaliwaat</button></div>
+</div>
+</main>
+<script>
+let lat=14.7167,lng=-17.4677,count=0,L='wo';
+const names={wo:['Fajar','Fenk','Tisbaar','Takusaan','Timis','Gée'],
+fr:['Fajr','Lever du soleil','Dhuhr','Asr','Maghrib','Isha'],
+ar:['الفجر','الشروق','الظهر','العصر','المغرب','العشاء']};
+const txt={wo:{prayer:'Waxtu Julli yi',nodd:'Nodd bi',moon:'Weer wi ak Hilal',hilal:'Xool Hilal bi',month:'Xool Weer wi lépp',wirgo:'Wirgo bi',menu:'Menu bi',play:'UBBI NODD BI'},
+fr:{prayer:'Heures de prière',nodd:'Adhan',moon:'Lune et Hilal',hilal:'Observer le Hilal',month:'Tout le mois lunaire',wirgo:'Dhikr',menu:'Menu',play:"ÉCOUTER L'ADHAN"},
+ar:{prayer:'أوقات الصلاة',nodd:'الأذان',moon:'القمر والهلال',hilal:'رؤية الهلال',month:'الشهر القمري كاملا',wirgo:'الذكر',menu:'القائمة',play:'تشغيل الأذان'}};
+const rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI;
+function fmt(h){h=(h+24)%24;let H=Math.floor(h),M=Math.round((h-H)*60);if(M==60){H=(H+1)%24;M=0}
+return String(H).padStart(2,'0')+':'+String(M).padStart(2,'0')}
+function angle(alt,decl){let c=(Math.sin(rad(alt))-Math.sin(rad(decl))*Math.sin(rad(lat)))/
+(Math.cos(rad(decl))*Math.cos(rad(lat)));return deg(Math.acos(Math.max(-1,Math.min(1,c))))/15}
+function calc(){
+let now=new Date(),start=new Date(now.getFullYear(),0,0);
+let doy=Math.floor((now-start)/864e5);
+let decl=-23.44*Math.cos(rad(360/365*(doy+10)));
+let B=rad(360/365*(doy-81));
+let eqt=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B);
+let noon=12-eqt/60-lng/15;
+let asrAlt=deg(Math.atan(1/(1+Math.tan(rad(Math.abs(lat-decl))))));
+let t=[noon-angle(-18,decl),noon-angle(-0.833,decl),noon+2/60,
+noon+angle(asrAlt,decl),noon+angle(-0.833,decl),noon+angle(-17,decl)];
+document.getElementById('times').innerHTML=t.map((x,i)=>
+'<div class="row"><span>'+names[L][i]+'</span><b>'+fmt(x)+'</b></div>').join('');
+if(window.Android)Android.setTimes([t[0],t[2],t[3],t[4],t[5]].map(fmt).join(','));
+moon();}
+function moonAge(){let known=Date.UTC(2000,0,6,18,14);
+return ((Date.now()-known)/864e5)%29.53058867}
+function moon(){let a=moonAge();
+document.getElementById('secText').textContent=
+'Weer wi am na '+a.toFixed(1)+' fan. Hilal bu bees: '+(29.53-a).toFixed(1)+' fan des na.'}
+function place(a,b){lat=a;lng=b;calc()}
+function lang(x){L=x;document.querySelectorAll('[data-k]').forEach(e=>e.textContent=txt[L][e.dataset.k]);
+document.getElementById('tPrayer').textContent=txt[L].prayer;
+document.getElementById('tMenu').textContent=txt[L].menu;
+document.getElementById('tPlay').textContent=txt[L].play;calc()}
+function show(k){document.getElementById('secTitle').textContent=txt[L][k];
+document.getElementById('wirgoBox').style.display=k=='wirgo'?'block':'none';
+if(k=='nodd'&&window.Android)Android.play();
+if(k=='moon'||k=='hilal'||k=='month')moon();
+else if(k!='wirgo')document.getElementById('secText').textContent='';
+document.getElementById('sec').scrollIntoView()}
+calc();setInterval(calc,60000);
+</script></body></html>
