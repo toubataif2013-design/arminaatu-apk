@@ -177,7 +177,7 @@ jobs:
                   } catch (Exception e) {}
                   Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
                   if (v != null) v.vibrate(VibrationEffect.createWaveform(new long[]{0,1000,500,1000}, -1));
-                  new Handler(Looper.getMainLooper()).postDelayed(() -> stopSelf(), 60000);
+                  new Handler(Looper.getMainLooper()).postDelayed(() -> stopSelf(), 200000);
                   return START_STICKY;
               }
               public void onDestroy() { if (mp != null) { mp.stop(); mp.release(); } super.onDestroy(); }
