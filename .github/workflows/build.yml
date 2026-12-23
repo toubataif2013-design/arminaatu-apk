@@ -173,7 +173,7 @@ jobs:
                   startForeground(1, n);
                   try {
                       mp = MediaPlayer.create(this, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM));
-                      if (mp != null) { mp.setLooping(true); mp.start(); }
+                      if (mp != null) { mp.setLooping(false); mp.start(); }
                   } catch (Exception e) {}
                   Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
                   if (v != null) v.vibrate(VibrationEffect.createWaveform(new long[]{0,1000,500,1000}, -1));
