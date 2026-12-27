@@ -1,85 +1,48 @@
-<!DOCTYPE html>
-<html lang="wo">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ARMINAATU</title>
-<style>
-body{font-family:Arial,sans-serif;background:#f5f1e6;margin:0;color:#173d27}
-header{background:#14532d;color:white;text-align:center;padding:25px 10px}
-h1{margin:0;font-size:38px}
-.lang button{background:#d9c27a;border:0;padding:14px 20px;margin:5px;border-radius:14px;font-size:18px}
-.card{background:white;margin:18px;padding:22px;border-radius:22px}
-button.green{background:#14532d;color:white;border:0;padding:16px;border-radius:14px;font-size:17px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.row{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #eee;font-size:20px}
-#count{font-size:70px;text-align:center}
-</style>
-</head>
-<body>
-<header>
-<h1>ARMINAATU</h1>
-<p id="subtitle">Nodd Tuubaa</p>
-<div class="lang">
-<button onclick="setLang('wo')">Wolof</button>
-<button onclick="setLang('fr')">Français</button>
-<button onclick="setLang('ar')">العربية</button>
-</div>
-</header>
+<!DOCTYPE html><html lang="wo"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARMINAATU</title><style>
+body{font-family:Arial,sans-serif;background:#f3efe4;margin:0;color:#222}header{background:#14532d;color:#fff;text-align:center;padding:20px}h1{margin:0;font-size:38px}.lang button{background:#d9c27a;border:0;padding:10px 14px;margin:4px;border-radius:20px;font-weight:bold}.card{background:#fff;margin:18px;padding:18px;border-radius:16px;box-shadow:0 2px 8px #0002}button.green{background:#14532d;color:#fff;border:0;padding:13px;margin:4px;border-radius:10px;font-weight:bold}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row{display:flex;justify-content:space-between;padding:10px 2px;font-size:22px;font-weight:bold;border-bottom:1px solid #eee}#count{font-size:52px;text-align:center;font-weight:bold}select{width:100%;padding:13px;font-size:18px;border-radius:10px}.big{font-size:22px;line-height:1.7;text-align:center}
+</style></head><body>
+<header><h1>ARMINAATU</h1><p id="subtitle"></p><div class="lang">
+<button onclick="setLang('wo')">Wolof</button><button onclick="setLang('fr')">Français</button><button onclick="setLang('en')">English</button><button onclick="setLang('ar')">العربية</button>
+</div></header>
 
-<div class="card">
-<h2 id="prayerTitle">Waxtu Julli yi</h2>
-<button class="green" onclick="setCity('dakar')">Dakar</button>
-<button class="green" onclick="setCity('tuubaa')">Tuubaa</button>
-<div id="times"></div>
-<br>
-<button class="green" id="openCall" onclick="showSection('call')">UBBI NODD BI</button>
-</div>
+<div class="card"><h2 id="prayerTitle"></h2>
+<button class="green" onclick="setCity('dakar')">Dakar</button><button class="green" onclick="setCity('tuubaa')">Tuubaa</button>
+<div id="times"></div><div id="count"></div><p id="next" style="text-align:center"></p></div>
 
-<div class="card">
-<h2 id="menuTitle">Menu bi</h2>
-<div class="grid">
-<button class="green" onclick="showSection('prayer')" id="m1">Waxtu Julli yi</button>
-<button class="green" onclick="showSection('call')" id="m2">Nodd bi</button>
-<button class="green" onclick="showSection('moon')" id="m3">Weer wi ak Hilal</button>
-<button class="green" onclick="showSection('hilal')" id="m4">Xool Hilal bi</button>
-<button class="green" onclick="showSection('allmoon')" id="m5">Xool Weer wi lépp</button>
-<button class="green" onclick="showSection('wirgo')" id="m6">Wirgo bi</button>
-</div>
-</div>
+<div class="card"><h2 id="koorTitle"></h2><div id="koor"></div></div>
 
-<div class="card">
-<h2 id="sectionTitle">Wirgo bi</h2>
-<p id="sectionText"></p>
-<div id="wirgoBox">
-<div id="count">0</div>
-<button class="green" onclick="count++;document.getElementById('count').innerText=count">+</button>
-<button class="green" style="background:#d9c27a;color:black" id="resetBtn" onclick="count=0;document.getElementById('count').innerText=0">Tambaliwaat</button>
-</div>
-</div>
+<div class="card"><h2 id="menuTitle"></h2><div class="grid" id="menu"></div></div>
+
+<div class="card"><h2 id="sectionTitle"></h2><div id="sectionText" class="big"></div><div id="extra"></div></div>
 
 <script>
-let lang='wo', city='dakar', count=0, section='wirgo';
-const T={
-wo:{dir:'ltr',subtitle:'Nodd Tuubaa',prayerTitle:'Waxtu Julli yi',openCall:'UBBI NODD BI',menuTitle:'Menu bi',m1:'Waxtu Julli yi',m2:'Nodd bi',m3:'Weer wi ak Hilal',m4:'Xool Hilal bi',m5:'Xool Weer wi lépp',m6:'Wirgo bi',resetBtn:'Tambaliwaat',names:['Fajar','Fenk','Tisbaar','Takusaan','Timis','Gée'],moon:(a,b)=>`Weer wi am na ${a} fan. Hilal bu bees: ${b} fan des na.`},
-fr:{dir:'ltr',subtitle:'Appel de Touba',prayerTitle:'Heures de prière',openCall:"OUVRIR L'APPEL",menuTitle:'Menu',m1:'Heures de prière',m2:"L'appel",m3:'La lune et le Hilal',m4:'Voir le Hilal',m5:'Voir toute la lune',m6:'Chapelet',resetBtn:'Recommencer',names:['Fajr','Lever du soleil','Dhuhr','Asr','Maghrib','Isha'],moon:(a,b)=>`La lune a ${a} jours. Nouveau Hilal dans ${b} jours.`},
-ar:{dir:'rtl',subtitle:'نداء طوبى',prayerTitle:'أوقات الصلاة',openCall:'افتح النداء',menuTitle:'القائمة',m1:'أوقات الصلاة',m2:'النداء',m3:'القمر والهلال',m4:'رؤية الهلال',m5:'رؤية القمر كاملا',m6:'السبحة',resetBtn:'إعادة',names:['الفجر','الشروق','الظهر','العصر','المغرب','العشاء'],moon:(a,b)=>`عمر القمر ${a} يوم. الهلال الجديد بعد ${b} يوم.`}
-};
-const TIMES={dakar:['06:10','07:27','13:06','16:18','18:42','19:54'],tuubaa:['06:02','07:19','12:58','16:10','18:34','19:46']};
-function moonAge(){let d=(Date.now()-Date.UTC(2000,0,6,18,14))/86400000;let a=d%29.53058867;return [a.toFixed(1),(29.53058867-a).toFixed(1)];}
-function render(){
-let t=T[lang];document.documentElement.dir=t.dir;document.documentElement.lang=lang;
-['subtitle','prayerTitle','openCall','menuTitle','m1','m2','m3','m4','m5','m6','resetBtn'].forEach(id=>document.getElementById(id).innerText=t[id]);
-document.getElementById('times').innerHTML=t.names.map((n,i)=>`<div class="row"><span>${n}</span><b>${TIMES[city][i]}</b></div>`).join('');
-let titles={prayer:t.m1,call:t.m2,moon:t.m3,hilal:t.m4,allmoon:t.m5,wirgo:t.m6};
-document.getElementById('sectionTitle').innerText=titles[section];
-let m=moonAge();document.getElementById('sectionText').innerText=t.moon(m[0],m[1]);
-document.getElementById('wirgoBox').style.display=section==='wirgo'?'block':'none';
-}
-function setLang(l){lang=l;render();}
-function setCity(c){city=c;render();}
-function showSection(s){section=s;render();window.scrollTo(0,document.body.scrollHeight);}
-render();
-</script>
-</body>
-</html>
+let lang=localStorage.lang||'wo',city=localStorage.city||'tuubaa',section='naafila';
+const TR={
+wo:{sub:'Nodd Tuubaa',prayer:'Waxtu Julli yi',menu:'Menu bi',koor:'Koor bi',japp:'Jàpp koor',dog:'Dog koor',next:'Julli bu topp',names:['Suba','Fajar','Tisbaar','Tàkkusaan','Timis','Gée'],secs:{naafila:'🌙 Naafila Koor',wirgo:'🎨 Wirgo bi',naan:'🤲 Ñaan yi',maggal:'🕌 Màggal yi',qibla:'🧭 Qibla',nodd:'🔊 Nodd bi'},night:'Guddi',rakka:'rakka',each:'Ci rakka bu nekk',after:'Ginnaaw Gée, bala Safa ak Witr. Ñaar-ñaar lañu koy def.',wirgo:'Tànn wirgo bi',naan:'Bismillaahi, wa salaatu wa salaamu calaa Rasuulillaahi',maggal:'Màggal Tuubaa: 18 Safar',qibla:'Tuubaa: 74° penku-bëj-gànnaar',nodd:'Nodd Tuubaa dina ubbi bu waxtu julli jottee.'},
+fr:{sub:'Adhan de Touba',prayer:'Heures de prière',menu:'Menu',koor:'Jeûne',japp:'Début du jeûne',dog:'Rupture du jeûne',next:'Prochaine prière',names:['Fajr','Chourouk','Dhouhr','Asr','Maghrib','Icha'],secs:{naafila:'🌙 Nafila du Ramadan',wirgo:'🎨 Couleur',naan:'🤲 Invocations',maggal:'🕌 Maggal',qibla:'🧭 Qibla',nodd:'🔊 Adhan'},night:'Nuit',rakka:'rakka',each:'Dans chaque rakka',after:'Après Icha, avant Chafaa et Witr, par 2 rakka.',wirgo:'Choisis la couleur',naan:'Au nom d’Allah, prière et salut sur le Messager d’Allah',maggal:'Magal de Touba : 18 Safar',qibla:'Touba : 74° nord-est',nodd:'L’adhan de Touba s’ouvrira à l’heure de la prière.'},
+en:{sub:'Touba Adhan',prayer:'Prayer times',menu:'Menu',koor:'Fasting',japp:'Fast begins',dog:'Fast ends',next:'Next prayer',names:['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'],secs:{naafila:'🌙 Ramadan Nafila',wirgo:'🎨 Color',naan:'🤲 Duas',maggal:'🕌 Maggal',qibla:'🧭 Qibla',nodd:'🔊 Adhan'},night:'Night',rakka:'rakahs',each:'In each rakah',after:'After Isha, before Shafa and Witr, in pairs of 2.',wirgo:'Choose a color',naan:'In the name of Allah, blessings and peace upon the Messenger of Allah',maggal:'Magal of Touba: 18 Safar',qibla:'Touba: 74° northeast',nodd:'The Touba adhan will open at prayer time.'},
+ar:{sub:'أذان طوبى',prayer:'أوقات الصلاة',menu:'القائمة',koor:'الصيام',japp:'بداية الصيام',dog:'الإفطار',next:'الصلاة القادمة',names:['الفجر','الشروق','الظهر','العصر','المغرب','العشاء'],secs:{naafila:'🌙 نافلة رمضان',wirgo:'🎨 اللون',naan:'🤲 الأدعية',maggal:'🕌 المغال',qibla:'🧭 القبلة',nodd:'🔊 الأذان'},night:'الليلة',rakka:'ركعة',each:'في كل ركعة',after:'بعد العشاء، قبل الشفع والوتر، ركعتين ركعتين.',wirgo:'اختر اللون',naan:'بسم الله، والصلاة والسلام على رسول الله',maggal:'مغال طوبى: 18 صفر',qibla:'طوبى: 74° شمال شرق',nodd:'سيفتح أذان طوبى عند وقت الصلاة.'}};
+const BASE={tuubaa:[366,441,808,988,1124,1195],dakar:[370,445,812,992,1128,1199]};
+const NAF=[
+[10,'Fatiha 1, Inna anzalnaahu 2, Al-Kaafiruuna 2, Al-Ikhlaas 2'],[6,'Fatiha 1, Innaa a’taynaakal 10'],[6,'Fatiha 1, Inna anzalnaahu 4, Al-Kaafiruuna 4'],[4,'Fatiha 1, Al-Kaafiruuna 3'],[4,'Fatiha 1, Alam nashrah 3, Al-Ikhlaas 3'],[2,'Fatiha 1, Al-Ikhlaas 12'],[6,'Fatiha 1, Al-Kaafiruuna 7, Al-Ikhlaas 7'],[2,'Fatiha 1, Al-Ikhlaas 12'],[4,'Fatiha 1, Tabbat yadaa 3, Al-Ikhlaas 1'],[4,'Fatiha 1, Aayatul Kursiyyi 1, Inna anzalnaahu 12'],
+[4,'Fatiha 1, Inna anzalnaahu 7, Al-Kaafiruuna 7, Al-Ikhlaas 7. Laa hawla walaa quwwata illaa billaah 70, Salaatu calaa Nabiyyi 70'],[10,'Fatiha 1, Al-Ikhlaas 6'],[2,'Fatiha 1, Al-Ikhlaas 5'],[8,'Fatiha 1, Izaa jaa’a nasrullaahi 7'],[6,'Fatiha 1, Izaa jaa’a nasrullaahi 1, Al-Ikhlaas 35'],[2,'Fatiha 1, Izaa zulzilati 10'],[12,'Fatiha 1, Inna anzalnaahu 2, Al-Ikhlaas 2'],[10,'Fatiha 1, Sabbihisma 1, Al-Kaafiruuna 1, Al-Ikhlaas 1'],[6,'Fatiha 1, Al-Ikhlaas 7'],[8,'Fatiha 1, Inna anzalnaahu 1, Al-Ikhlaas 3'],
+[4,'Fatiha 1, Al-Ikhlaas 20'],[2,'Fatiha 1, Sabbihisma 3, Inna anzalnaahu 3, Al-Ikhlaas 3, Al-Falaq 3, An-Naas 3'],[6,'Fatiha 1, Inna anzalnaahu 1, Al-Ikhlaas 3'],[6,'Fatiha 1, Al-Ikhlaas 3'],[8,'Fatiha 1, Al-Ikhlaas 4'],[10,'Fatiha 1, Al-Qaari’atu 1, Al-Ikhlaas 5'],[12,'Fatiha 1, Inna anzalnaahu 1, Al-Ikhlaas 3'],[4,'Fatiha 1, Wat-Tiini 5, Al-Kaafiruuna 5, Al-Ikhlaas 5'],[4,'Fatiha 1, Wat-Tiini 5, Al-Kaafiruuna 5, Al-Ikhlaas 5'],[6,'Fatiha 1, Al-Ikhlaas 11. + 4 rakka: Fatiha 1, Al-Kaafiruuna 25, Al-Ikhlaas 25']];
+function fmt(m){m=(m+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function times(){let d=Math.floor((new Date()-new Date(2026,11,14))/864e5),s=Math.round(12*Math.sin((d+340)*2*Math.PI/365));return BASE[city].map(x=>x+s)}
+function render(){let t=TR[lang];document.documentElement.lang=lang;document.body.dir=lang=='ar'?'rtl':'ltr';
+subtitle.textContent=t.sub;prayerTitle.textContent=t.prayer;menuTitle.textContent=t.menu;koorTitle.textContent=t.koor;
+let tm=times();timesEl=document.getElementById('times');timesEl.innerHTML=tm.map((x,i)=>'<div class="row"><span>'+t.names[i]+'</span><span>'+fmt(x)+'</span></div>').join('');
+koor.innerHTML='<div class="row"><span>🌙 '+t.japp+'</span><span>'+fmt(tm[0]-15)+'</span></div><div class="row"><span>🍽️ '+t.dog+'</span><span>'+fmt(tm[4])+'</span></div>';
+menu.innerHTML=Object.keys(t.secs).map(k=>'<button class="green" onclick="showSection(\''+k+'\')">'+t.secs[k]+'</button>').join('');
+sectionTitle.textContent=t.secs[section];extra.innerHTML='';
+if(section=='naafila'){let h=new Date(),night=1;try{let p=new Intl.DateTimeFormat('en-u-ca-islamic',{day:'numeric',month:'numeric'}).formatToParts(h);let dd=+p.find(x=>x.type=='day').value,mm=+p.find(x=>x.type=='month').value;if(mm==9)night=Math.min(30,dd+1)}catch(e){}
+sectionText.innerHTML=t.after+'<br><br><select id="nightSel" onchange="showNight(this.value)">'+NAF.map((x,i)=>'<option value="'+i+'" '+(i+1==night?'selected':'')+'>'+t.night+' '+(i+1)+'</option>').join('')+'</select><div id="nightBox"></div>';showNight(night-1)}
+else if(section=='wirgo'){sectionText.textContent=t.wirgo;extra.innerHTML=['#14532d','#1a1a2e','#7c2d12','#0b3d5c'].map(c=>'<button class="green" style="background:'+c+'" onclick="document.body.style.background=\''+c+'\'">●</button>').join('')}
+else sectionText.textContent=t[section];tick()}
+function showNight(i){let t=TR[lang];nightBox.innerHTML='<br><b>'+t.night+' '+(+i+1)+' : '+NAF[i][0]+' '+t.rakka+'</b><br>'+t.each+' :<br>'+NAF[i][1]}
+function tick(){let t=TR[lang],tm=times(),now=new Date(),cur=now.getHours()*60+now.getMinutes()+now.getSeconds()/60,i=tm.findIndex(x=>x>cur);if(i<0)i=0;let diff=(tm[i]-cur+1440)%1440,h=Math.floor(diff/60),m=Math.floor(diff%60),s=Math.floor((diff%1)*60);count.textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');next.textContent=t.next+' : '+t.names[i]+' '+fmt(tm[i])}
+function setLang(v){lang=v;localStorage.lang=v;render()}
+function setCity(v){city=v;localStorage.city=v;render()}
+function showSection(v){section=v;render()}
+render();setInterval(tick,1000);
+</script></body></html>
